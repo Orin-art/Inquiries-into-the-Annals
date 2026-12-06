@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #FBF9F5;
+  --color-paper-subtle: #F3EFE8;
+  --color-ink: #1C1917;
+  --color-ink-muted: #57534E;
+  --color-ink-faint: #8A8178;
+  --color-hairline: #E4DDD2;
+  --color-lapis: #1E3A8A;
+  --color-lapis-hover: #172D6B;
+  --color-bronze: #78350F;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .editorial-title {
+    text-wrap: balance;
+  }
+}
+
+/* Orin-inspired scroll-driven retro time-journey stage */
+#theme-palette {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.journey-world canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.journey-island-title {
+  color: color-mix(in srgb, var(--journey-accent, #32589B) 76%, #463322 24%);
+}
+
+.journey-art-word {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: var(--art-size, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  transform: rotate(-2.5deg);
+  padding: 0 0.06em 0.16em 0;
+  text-shadow: 2px 3px 0 #f3e3bd, 4px 5px 0 rgba(188, 160, 120, 0.42);
+}
+
+.journey-art-word::after {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 10%;
+  bottom: 0.02em;
+  height: 3px;
+  background: #b28b36;
+  border-radius: 3px;
+  opacity: 0.65;
+  transform: rotate(-2deg);
+}
+
+.journey-postcard {
+  padding: 15px 13px 0;
+  background: #f9f0db;
+  border: 1px solid #bca98a;
+  border-radius: 4px;
+  box-shadow: 0 5px 0 #c4b18e, 0 20px 42px rgba(73, 53, 30, 0.16);
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.28s, border-color 0.28s;
+}
+
+.journey-postcard:hover {
+  transform: translateY(-2px);
+  border-color: #a68b64;
+  box-shadow: 0 6px 0 #c4b18e, 0 26px 48px rgba(73, 53, 30, 0.21);
+}
+
+/* Soft Victorian steam halo wrapping the 1851 London preview postcard */
+.journey-postcard-steam {
+  box-shadow:
+    0 4px 0 #b7b1a6,
+    0 0 42px rgba(246, 243, 236, 0.85),
+    -18px 10px 44px rgba(235, 232, 224, 0.72),
+    0 18px 38px rgba(56, 66, 70, 0.18);
+}
+
+@keyframes steamDrift {
+  0% {
+    background-position: 0% 50%, 100% 30%;
+    opacity: 0.72;
+  }
+  50% {
+    background-position: 60% 42%, 40% 62%;
+    opacity: 0.92;
+  }
+  100% {
+    background-position: 0% 50%, 100% 30%;
+    opacity: 0.72;
+  }
+}
+
+.journey-steam-veil {
+  background:
+    radial-gradient(ellipse 85% 65% at 10% 72%, rgba(248, 244, 236, 0.82) 0%, rgba(242, 238, 230, 0.32) 48%, transparent 78%),
+    radial-gradient(ellipse 70% 55% at 88% 85%, rgba(244, 240, 233, 0.65) 0%, rgba(235, 231, 223, 0.22) 52%, transparent 78%),
+    linear-gradient(100deg, rgba(248, 245, 238, 0.68) 0%, rgba(248, 245, 238, 0.14) 38%, transparent 70%);
+  background-size: 160% 160%, 150% 150%, 100% 100%;
+  animation: steamDrift 7.5s ease-in-out infinite;
+}
+
+.journey-stamp {
+  opacity: 0.76;
+  transition: color 0.35s ease;
+}
+
+/* Warm archival cotton-rag paper surface for the opening split-curtain */
+.opening-curtain-paper {
+  background-color: #f4eee1;
+  background-image:
+    radial-gradient(ellipse 70% 60% at 50% 50%, rgba(255, 252, 245, 0.55) 0%, rgba(235, 224, 202, 0.25) 100%),
+    repeating-linear-gradient(0deg, rgba(120, 98, 72, 0.018) 0px, rgba(120, 98, 72, 0.018) 1px, transparent 1px, transparent 4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
