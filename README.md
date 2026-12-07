@@ -43,7 +43,7 @@
 ## 技术栈
 
 - **前端**：React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + Three.js（程序化几何体、`RoomEnvironment` PBR 反射、Canvas 程序化贴图、`localClippingEnabled` 斜线裁剪、WebGL/SVG 蒸汽融合）
-- **后端**：Express + `tsx` + `@google/genai`（结构化 JSON Schema 输出 + Google Search Grounding 实时热榜检索）
+- **后端与边缘函数**：腾讯云 EdgeOne Pages Functions（`functions/api/*`）+ 本地 Express 兼容服务（`server.ts`），共享 `lib/ai.js` 原生 `fetch` 调用 DeepSeek API（严格 JSON 模式输出，兼容任意 OpenAI 协议模型）
 - **导出与存储**：原生 HTML5 Canvas 高清长图排版导出、Markdown 导出、`localStorage` 持久化
 
 ---
@@ -51,7 +51,15 @@
 ## 目录结构
 
 ```text
-├── server.ts                      # Express 服务：AI 问答/折射/热榜接口 + Vite/静态资源托管
+├── lib/ai.js                      # 共享 DeepSeek / OpenAI 兼容 JSON 推理与六大业务提示词引擎
+├── functions/api/                 # 腾讯云 EdgeOne Pages Functions 边缘函数接口
+│   ├── prism/refract.js           # /api/prism/refract 时空折光镜
+│   ├── era/generate-question.js   # /api/era/generate-question 召唤新问题
+│   ├── era/invite-answer.js       # /api/era/invite-answer 邀请同时代答主
+│   ├── era/modern-reply.js        # /api/era/modern-reply 2026 跨时空回信
+│   ├── zhihu/hot-topics.js        # /api/zhihu/hot-topics 知乎热议议题
+│   └── custom-era/create.js       # /api/custom-era/create 自建时代工坊
+├── server.ts                      # 本地开发 Express 服务（复用 lib/ai.js + Vite 中间件）
 ├── src/
 │   ├── App.tsx                    # 顶层路由与本地档案状态管理
 │   ├── data/eras.ts               # 五大时代档案、10 篇精选问答与折光镜样例数据
@@ -84,7 +92,7 @@
 # 1. 安装依赖
 npm install
 
-# 2. （可选）配置 AI 密钥：复制 .env.example 为 .env 并填入 GEMINI_API_KEY
+# 2. （可选）配置 AI 密钥：复制 .env.example 为 .env 并填入 DEEPSEEK_API_KEY
 #    注：不配置密钥也可完整浏览 3D 巡游、全部精选问答、折光镜样例与长图导出
 cp .env.example .env
 
@@ -98,15 +106,11 @@ npm run dev
 
 ## 生产构建与部署
 
-### 全栈一键部署（推荐：Zeabur / Render / Railway）
-- **Build Command**：`npm install && npm run build`
-- **Start Command**：`npx tsx server.ts`
-- **Environment Variables**：
-  - `NODE_ENV=production`
-  - `GEMINI_API_KEY=<你的密钥>`
-  - `GEMINI_MODEL=gemini-4-hydrogen`（可按需改为 `gemini-2.5-flash`）
-
-### 纯静态托管（Vercel / Cloudflare Pages）
-- **Build Command**：`npm run build`
-- **Output Directory**：`dist`
-- 静态托管即可完整呈现开场序幕、5 时代 3D 巡游、器物爆炸拆解、全部精选问答与长图/草稿导出功能。
+### 腾讯云 EdgeOne Pages 一键部署（推荐，前后端全功能）
+本项目已内置 `functions/api/*` 边缘函数，直接支持腾讯云 EdgeOne Pages 全栈托管：
+- **构建命令**：`npm run build`
+- **输出目录**：`dist`
+- **Node.js 版本**：`22.x`
+- **环境变量**（在控制台 `设置 → 环境变量` 中配置并重新部署）：
+  - `DEEPSEEK_API_KEY`：你的 DeepSeek API Key（必填，开启全部 AI 实时生成与时空折光镜功能）
+  - `AI_BASE_URL` / `AI_MODEL`（可选，默认直连 `https://api.deepseek.com/v1` 与 `deepseek-chat`）
